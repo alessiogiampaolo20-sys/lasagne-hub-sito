@@ -29,14 +29,20 @@ header{position:sticky;top:0;z-index:50;background:rgba(246,249,249,.92);backdro
 .logo{font-family:var(--font-display);font-size:1.5rem;color:var(--text);display:flex;align-items:center}
 .logo span{color:var(--red)}
 .logo img{height:52px;width:auto;display:block}
-.nav-links{display:flex;align-items:center;gap:28px}
-.nav-links a{font-weight:500;font-size:.98rem}
+.nav-links{display:flex;align-items:center;gap:24px}
+.nav-links a{font-weight:500;font-size:.98rem;white-space:nowrap}
 .nav-links a:hover{color:var(--red)}
 .nav-links a.current{color:var(--red)}
 .lang{display:flex;gap:2px;font-size:.85rem;font-weight:600;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .lang button,.lang a{background:none;border:none;padding:6px 10px;cursor:pointer;font-weight:600;color:var(--muted);font-family:var(--font-body);display:inline-block}
 .lang button.active,.lang a.active{background:var(--green);color:#fff}
 .nav-toggle{display:none;background:none;border:none;font-size:1.6rem;cursor:pointer}
+/* Collapse to the hamburger menu early enough that the 7 nav items never crowd. */
+@media(max-width:1000px){
+  .nav-links{display:none}
+  .nav-links.open{display:flex;position:absolute;top:72px;left:0;right:0;background:var(--bg);flex-direction:column;padding:20px 24px;gap:18px;border-bottom:1px solid var(--line)}
+  .nav-toggle{display:block}
+}
 
 /* IMAGE SLOTS — placeholders show until real photos are dropped into /images */
 .imgslot{position:relative;overflow:hidden;background:#eef3f1;border:1px solid var(--line);
@@ -360,9 +366,6 @@ footer{background:var(--text);color:#e8e8e8;padding:56px 0 32px}
   .service-block,.service-block:nth-child(even){grid-template-columns:1fr}
   .service-block:nth-child(even) .service-img{order:-1}
   .service-img{min-height:220px}
-  .nav-links{display:none}
-  .nav-links.open{display:flex;position:absolute;top:72px;left:0;right:0;background:var(--bg);flex-direction:column;padding:20px 24px;gap:18px;border-bottom:1px solid var(--line)}
-  .nav-toggle{display:block}
   .row{grid-template-columns:1fr}
   .promise,.final-cta{padding:36px 26px}
   .cookie-inner{flex-direction:column;align-items:flex-start}
@@ -472,3 +475,18 @@ footer{background:var(--text);color:#e8e8e8;padding:56px 0 32px}
 .why-item h4::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);flex:0 0 auto;margin-top:7px}
 .why-item p{color:var(--muted);font-size:.94rem;padding-left:17px;margin:0}
 @media(max-width:860px){.why-hero-layout{grid-template-columns:1fr}.why-list{grid-template-columns:1fr}.why-hero{padding:34px 28px}}
+
+/* ---- Tickets page: big CTA + Pinterest-style masonry gallery ---- */
+.btn-xl{font-size:1.3rem;padding:22px 52px;border-radius:16px;box-shadow:0 14px 30px rgba(200,16,46,.28)}
+.btn-xl:hover{transform:translateY(-2px)}
+.tickets-hero{text-align:center}
+.tickets-hero .big-cta{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:30px}
+.tickets-hero .big-cta .note{color:var(--muted);font-size:.95rem}
+
+.pin-gallery{columns:4 240px;column-gap:16px;margin-top:10px}
+.pin-gallery .pin{break-inside:avoid;margin:0 0 16px;border-radius:16px;overflow:hidden;position:relative;background:#eef3f1;display:block}
+.pin-gallery .pin img{width:100%;height:auto;display:block;transition:transform .6s cubic-bezier(.16,.84,.44,1)}
+.pin-gallery .pin::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.28));opacity:0;transition:opacity .4s ease}
+.pin-gallery .pin:hover img{transform:scale(1.06)}
+.pin-gallery .pin:hover::after{opacity:1}
+@media(max-width:600px){.pin-gallery{columns:2 150px;column-gap:12px}.pin-gallery .pin{margin-bottom:12px;border-radius:12px}}

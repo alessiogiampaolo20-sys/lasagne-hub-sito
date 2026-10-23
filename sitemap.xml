@@ -39,6 +39,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lasagnehub.com/about/"/>
   </url>
   <url>
+    <loc>https://lasagnehub.com/tickets/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lasagnehub.com/tickets/"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://lasagnehub.com/da/billetter/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lasagnehub.com/tickets/"/>
+  </url>
+  <url>
     <loc>https://lasagnehub.com/partners/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://lasagnehub.com/partners/"/>
     <xhtml:link rel="alternate" hreflang="da" href="https://lasagnehub.com/da/partnere/"/>
@@ -83,6 +89,12 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://lasagnehub.com/about/"/>
     <xhtml:link rel="alternate" hreflang="da" href="https://lasagnehub.com/da/om-os/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://lasagnehub.com/about/"/>
+  </url>
+  <url>
+    <loc>https://lasagnehub.com/da/billetter/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://lasagnehub.com/tickets/"/>
+    <xhtml:link rel="alternate" hreflang="da" href="https://lasagnehub.com/da/billetter/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://lasagnehub.com/tickets/"/>
   </url>
   <url>
     <loc>https://lasagnehub.com/da/partnere/</loc>
