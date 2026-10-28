@@ -8,34 +8,19 @@
 //
 // SECURITY: the browser only sends { sku, qty } per item. This function looks up
 // the price from its OWN table below, so a customer can never change the amount.
-//
-// ====================================================================
-//  >>> PRICES — in øre (DKK cents). 100 øre = 1,00 kr. 0 = NOT SET YET.
-//      Fill these with the real prices, then redeploy.
-//      Keep them identical to the PRICES map in /halloween/index.html.
-// ====================================================================
+
+// Price per portion, in øre (DKK cents). 6000 = kr 60,00.
 const PRICES = {
-  meat_large: 0,   // Pumpkin & pancetta lasagne, large tray (12 portions)
-  meat_small: 0,   // Pumpkin & pancetta lasagne, small tray (6 portions)
-  veg_large:  0,   // Pumpkin lasagne (vegetarian), large tray (12 portions)
-  veg_small:  0,   // Pumpkin lasagne (vegetarian), small tray (6 portions)
-  tira_large: 0,   // Tiramisù, large tray (12 portions)
-  tira_small: 0    // Tiramisù, small tray (6 portions)
+  pancetta: 6000,   // Pumpkin & pancetta lasagne, per portion
+  funghi:   6000    // Pumpkin & mushroom lasagne (vegetarian), per portion
 };
 const NAMES = {
-  meat_large: 'Pumpkin & pancetta lasagne (large tray, 12 portions)',
-  meat_small: 'Pumpkin & pancetta lasagne (small tray, 6 portions)',
-  veg_large:  'Pumpkin lasagne, vegetarian (large tray, 12 portions)',
-  veg_small:  'Pumpkin lasagne, vegetarian (small tray, 6 portions)',
-  tira_large: 'Tiramisù (large tray, 12 portions)',
-  tira_small: 'Tiramisù (small tray, 6 portions)'
+  pancetta: 'Pumpkin & pancetta lasagne (portion)',
+  funghi:   'Pumpkin & mushroom lasagne, vegetarian (portion)'
 };
-// >>> PICKUP POINTS — replace with the real locations, addresses and times. <<<
 const PICKUPS = {
-  A: 'Location A, Address A, pickup 00:00',
-  B: 'Location B, Address B, pickup 00:00',
-  C: 'Location C, Address C, pickup 00:00',
-  D: 'Location D, Address D, pickup 00:00'
+  frederiksberg: 'Canvas Student Frederiksberg',
+  amager:        'Canvas Student Amager'
 };
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
@@ -65,7 +50,7 @@ exports.handler = async function (event) {
   let i = 0;
   for (const it of items) {
     const sku = String(it && it.sku || '');
-    const qty = Math.min(20, Math.max(0, parseInt(it && it.qty, 10) || 0));
+    const qty = Math.min(50, Math.max(0, parseInt(it && it.qty, 10) || 0));
     if (qty <= 0 || !(sku in PRICES)) continue;
     const amount = PRICES[sku];
     if (!amount || amount <= 0) return reply({ error: 'prices_not_set' });
@@ -77,14 +62,21 @@ exports.handler = async function (event) {
   }
   if (i === 0) return reply({ error: 'empty_cart' });
 
-  const proto = event.headers['x-forwarded-proto'] || 'https';
-  const host = event.headers.host;
-  const base = proto + '://' + host;
+  // Short human-friendly order number, e.g. LH-K7Q2P
+  const orderNumber = 'LH-' + Date.now().toString(36).toUpperCase().slice(-5);
 
-  params.append('success_url', base + '/halloween/success/?s={CHECKOUT_SESSION_ID}');
+  const proto = event.headers['x-forwarded-proto'] || 'https';
+  const base = proto + '://' + event.headers.host;
+
+  params.append('success_url', base + '/halloween/success/?order=' + encodeURIComponent(orderNumber));
   params.append('cancel_url', base + '/halloween/');
+  params.append('client_reference_id', orderNumber);
   params.append('customer_email', email);
   params.append('phone_number_collection[enabled]', 'true');
+  // Ask Stripe to email the customer a payment receipt (live mode).
+  params.append('payment_intent_data[receipt_email]', email);
+  params.append('payment_intent_data[description]', 'Halloween pumpkin lasagne, order ' + orderNumber);
+  params.append('metadata[order_number]', orderNumber);
   params.append('metadata[order]', 'Halloween pre-order, 31 Oct');
   params.append('metadata[pickup_point]', PICKUPS[pickup]);
   params.append('metadata[customer_name]', name);
