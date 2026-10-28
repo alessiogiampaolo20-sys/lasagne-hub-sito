@@ -12,11 +12,13 @@
 // Price per portion, in øre (DKK cents). 6000 = kr 60,00.
 const PRICES = {
   pancetta: 6000,   // Pumpkin & pancetta lasagne, per portion
-  funghi:   6000    // Pumpkin & mushroom lasagne (vegetarian), per portion
+  funghi:   6000,   // Pumpkin & mushroom lasagne (vegetarian), per portion
+  tiramisu: 0       // TODO: set tiramisù price per portion (e.g. 4500 = kr 45). 0 blocks tiramisù orders.
 };
 const NAMES = {
   pancetta: 'Pumpkin & pancetta lasagne (portion)',
-  funghi:   'Pumpkin & mushroom lasagne, vegetarian (portion)'
+  funghi:   'Pumpkin & mushroom lasagne, vegetarian (portion)',
+  tiramisu: 'Tiramisù (portion)'
 };
 const PICKUPS = {
   frederiksberg: 'Canvas Student Frederiksberg',

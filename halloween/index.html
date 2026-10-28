@@ -63,7 +63,7 @@
     <div class="section-head center" style="margin-bottom:20px">
       <span class="eyebrow">Place your order</span>
       <h2>Choose your portions</h2>
-      <p>Sold by the portion at kr 60 each. Pick how many of each you'd like.</p>
+      <p>Lasagne kr 60 per portion. Pick how many of each you'd like.</p>
     </div>
 
     <form id="hwForm" novalidate>
@@ -73,7 +73,7 @@
         <div class="ord-row" data-sku="pancetta">
           <div class="ord-info">
             <h3>Pumpkin &amp; pancetta lasagne</h3>
-            <span class="price">kr 60 per portion</span>
+            <span class="price" data-price></span>
             <span class="allergens">Contains: gluten, egg, milk. Also contains nutmeg (a spice, not a tree nut). Made with pork (pancetta). <!-- TODO: confirm allergens --></span>
           </div>
           <div class="ord-qty"><button type="button" class="qminus" aria-label="minus">&minus;</button><input type="number" min="0" max="50" value="0" inputmode="numeric" aria-label="Pancetta portions"><button type="button" class="qplus" aria-label="plus">+</button></div>
@@ -85,18 +85,30 @@
         <div class="ord-row" data-sku="funghi">
           <div class="ord-info">
             <h3>Pumpkin &amp; mushroom lasagne <span style="color:var(--green);font-weight:600">· vegetarian</span></h3>
-            <span class="price">kr 60 per portion</span>
+            <span class="price" data-price></span>
             <span class="allergens">Contains: gluten, egg, milk. Also contains nutmeg (a spice, not a tree nut). <!-- TODO: confirm allergens --></span>
           </div>
           <div class="ord-qty"><button type="button" class="qminus" aria-label="minus">&minus;</button><input type="number" min="0" max="50" value="0" inputmode="numeric" aria-label="Mushroom portions"><button type="button" class="qplus" aria-label="plus">+</button></div>
         </div>
       </div>
 
+      <!-- TIRAMISU -->
+      <div class="ord-group">
+        <div class="ord-row" data-sku="tiramisu">
+          <div class="ord-info">
+            <h3>Tiramisù</h3>
+            <span class="price" data-price></span>
+            <span class="allergens">Contains: gluten, egg, milk. <!-- TODO: confirm allergens --></span>
+          </div>
+          <div class="ord-qty"><button type="button" class="qminus" aria-label="minus">&minus;</button><input type="number" min="0" max="50" value="0" inputmode="numeric" aria-label="Tiramisù portions"><button type="button" class="qplus" aria-label="plus">+</button></div>
+        </div>
+      </div>
+
       <!-- PICKUP POINT -->
       <div class="section-head" style="margin:28px 0 10px"><h3 style="font-family:var(--font-body);font-weight:700;font-size:1.15rem">Pickup point on 31 October</h3></div>
       <div class="pickup-list">
-        <label><input type="radio" name="pickup" value="frederiksberg"><span><span class="pk-name">Canvas Student Frederiksberg</span><span class="pk-meta">Pickup on Saturday 31 October</span></span></label>
-        <label><input type="radio" name="pickup" value="amager"><span><span class="pk-name">Canvas Student Amager</span><span class="pk-meta">Pickup on Saturday 31 October</span></span></label>
+        <label><input type="radio" name="pickup" value="frederiksberg"><span><span class="pk-name">Canvas Student Frederiksberg</span><span class="pk-meta">Saturday 31 October · pickup at [time TBC]</span></span></label>
+        <label><input type="radio" name="pickup" value="amager"><span><span class="pk-name">Canvas Student Amager</span><span class="pk-meta">Saturday 31 October · pickup at [time TBC]</span></span></label>
       </div>
 
       <!-- CONTACT -->
@@ -130,10 +142,14 @@
 
 <script>
 (function(){
-  // Price per portion in øre (DKK cents). 6000 = kr 60,00.
-  // The server (netlify/functions/create-halloween-checkout.js) re-checks this, so
-  // it is only used here for the live total.
-  var UNIT = 6000;
+  // Price per portion in øre (DKK cents). 6000 = kr 60. 0 = NOT SET YET.
+  // >>> KEEP IN SYNC with netlify/functions/create-halloween-checkout.js <<<
+  // The server re-checks these, so they are only used here for display/total.
+  var PRICES = {
+    pancetta: 6000,  // Pumpkin & pancetta
+    funghi:   6000,  // Pumpkin & mushroom
+    tiramisu: 0      // TODO: set tiramisù price per portion (e.g. 4500 = kr 45)
+  };
 
   var form = document.getElementById('hwForm');
   var rows = form.querySelectorAll('.ord-row');
@@ -145,6 +161,9 @@
   function kr(ore){ return 'kr ' + (ore/100).toLocaleString('da-DK'); }
 
   rows.forEach(function(row){
+    var sku = row.getAttribute('data-sku');
+    var priceEl = row.querySelector('[data-price]');
+    if(priceEl) priceEl.textContent = PRICES[sku] > 0 ? kr(PRICES[sku]) + ' per portion' : 'price coming soon';
     var input = row.querySelector('input');
     row.querySelector('.qplus').addEventListener('click', function(){ input.value = Math.min(50,(parseInt(input.value,10)||0)+1); recalc(); });
     row.querySelector('.qminus').addEventListener('click', function(){ input.value = Math.max(0,(parseInt(input.value,10)||0)-1); recalc(); });
@@ -160,10 +179,17 @@
     return items;
   }
   function recalc(){
-    var n = 0;
-    order().forEach(function(it){ n += it.qty; });
-    totalEl.textContent = kr(n*UNIT);
+    var n = 0, t = 0, unpriced = false;
+    order().forEach(function(it){
+      n += it.qty;
+      if(PRICES[it.sku] > 0) t += PRICES[it.sku] * it.qty;
+      else unpriced = true;
+    });
+    totalEl.textContent = kr(t);
     countEl.textContent = n + (n===1 ? ' portion' : ' portions');
+    // Block checkout while any chosen item has no confirmed price.
+    payBtn.disabled = unpriced;
+    payBtn.textContent = unpriced ? 'Price coming soon' : 'Pay with card';
     return n;
   }
 
