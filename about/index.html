@@ -38,7 +38,6 @@
       <a href="/corporate/">Corporate</a>
       <a href="/corporate/team-building/">Team building</a>
       <a href="/events/">Events</a>
-      <a href="/tickets/">Tickets</a>
       <a href="/menu/">Menu</a>
       <a href="/partners/">Partners</a>
       <a href="/about/" class="current">About</a>
@@ -53,22 +52,28 @@
 </header>
 
 <!-- HERO -->
-<section class="page-hero" style="padding-bottom:28px">
-  <div class="wrap">
-    <div class="section-head" style="margin-bottom:0">
-      <h1 style="font-size:clamp(2.4rem,5vw,3.8rem)">It started with missing home.</h1>
+<!-- ABOUT FILM — autoplay video with the story scrolling over it -->
+<section class="about-film">
+  <div class="about-film-stage">
+    <video class="about-film-video" id="aboutVideo" autoplay muted loop playsinline preload="metadata" poster="/images/about-poster.jpg">
+      <source src="/videos/about-chisiamo.mp4" type="video/mp4">
+    </video>
+    <div class="about-film-scrim"></div>
+  </div>
+  <div class="about-film-content">
+    <div class="wrap story">
+      <h1>It started with missing home.</h1>
+      <p>For us, lasagne has always meant home. The smell filling the kitchen while nonna built it layer by layer. The whole family circling the tray before it even reached the table.</p>
+      <p>Two Italian students in Copenhagen found themselves missing exactly that. So they started making the recipes they'd grown up with, first for themselves, then for friends who wanted a taste of home and for everyone who'd never had the real taste.</p>
+      <p>One dinner became a ritual. The ritual became a weekly thing. The weekly thing became a community. And then it became Lasagne Hub.</p>
+      <p class="closing">Now made fresh for your team and your table, right across Copenhagen.</p>
     </div>
   </div>
-</section>
-
-<!-- STORY -->
-<section style="padding-top:0">
-  <div class="wrap story">
-    <p>For us, lasagne has always meant home. The smell filling the kitchen while nonna built it layer by layer. The whole family circling the tray before it even reached the table.</p>
-    <p>Two Italian students in Copenhagen found themselves missing exactly that. So they started making the recipes they'd grown up with, first for themselves, then for friends who wanted a taste of home and for everyone who'd never had the real taste.</p>
-    <p>One dinner became a ritual. The ritual became a weekly thing. The weekly thing became a community. And then it became Lasagne Hub.</p>
-    <p class="closing">Now made fresh for your team and your table, right across Copenhagen.</p>
-  </div>
+  <button class="about-film-sound" id="aboutSound" type="button" aria-pressed="false" aria-label="Turn sound on">
+    <svg class="ic-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+    <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+    <span class="lbl">Sound</span>
+  </button>
 </section>
 
 <!-- BRIDGE -->
@@ -118,7 +123,7 @@
     <img class="footer-logo" src="/images/logo.png" alt="Lasagne Hub"><div class="footer-tag">Real lasagne, made fresh in Copenhagen.</div>
     <div class="footer-grid">
       <div class="footer-links">
-        <a href="/corporate/">Corporate</a><a href="/events/">Events</a><a href="/tickets/">Tickets</a><a href="/menu/">Menu</a><a href="/about/">About</a><a href="/partners/">Partners</a>
+        <a href="/corporate/">Corporate</a><a href="/events/">Events</a><a href="/menu/">Menu</a><a href="/about/">About</a><a href="/partners/">Partners</a>
       </div>
       <div class="footer-contact">
         <a href="mailto:info@lasagnehub.com">info@lasagnehub.com</a><br>
@@ -165,6 +170,37 @@
   </div>
 </div>
 
+<script>
+(function(){
+  var film = document.querySelector('.about-film');
+  var vid = document.getElementById('aboutVideo');
+  if(film && vid){
+    var maxBlur = 18, ticking = false;
+    function update(){
+      ticking = false;
+      var r = film.getBoundingClientRect();
+      var vh = window.innerHeight || 1;
+      var p = Math.min(1, Math.max(0, (-r.top) / vh));
+      vid.style.filter = 'blur(' + (p * maxBlur).toFixed(1) + 'px)';
+    }
+    function onScroll(){ if(!ticking){ ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('resize', onScroll);
+    update();
+    var btn = document.getElementById('aboutSound');
+    if(btn){
+      btn.addEventListener('click', function(){
+        vid.muted = !vid.muted;
+        var on = !vid.muted;
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-pressed', String(on));
+        btn.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
+        if(on){ vid.play().catch(function(){}); }
+      });
+    }
+  }
+})();
+</script>
 <script src="/js/main.js"></script>
 </body>
 </html>

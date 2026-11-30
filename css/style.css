@@ -4,14 +4,14 @@
 :root{
   --red:#C8102E; --red-dark:#a30d25; --green:#6B9E8A; --bg:#f6f9f9;
   --text:#1a1a1a; --muted:#5a5f5e; --line:rgba(0,0,0,.1); --white:#fff;
-  --font-display:'Gasoek One',sans-serif; --font-body:'Inter',system-ui,sans-serif; --font-accent:'Contrail One',cursive;
+  --font-display:'Poppins',sans-serif; --font-body:'Inter',system-ui,sans-serif; --font-accent:'Contrail One',cursive;
   --maxw:1140px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:var(--font-body);color:var(--text);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.0;letter-spacing:-.01em}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;line-height:1.1;letter-spacing:-.015em}
 a{color:inherit;text-decoration:none}
 .eyebrow{font-family:var(--font-accent);color:var(--green);font-size:1.15rem;display:block;margin-bottom:10px}
 .btn{display:inline-block;font-family:var(--font-body);font-weight:600;font-size:1rem;border-radius:8px;padding:13px 26px;cursor:pointer;border:none;transition:transform .12s ease,background .15s ease}
@@ -99,14 +99,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(246,249,249,.92);backdro
 .page-hero p.sub{font-size:1.2rem;color:var(--muted);max-width:44ch;margin:20px 0 30px}
 .page-hero-img{min-height:340px}
 
-/* MARQUEE — scrolling keyword ribbon */
-.marquee{background:var(--red);color:#fff;overflow:hidden;white-space:nowrap;padding:15px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.marquee-track{display:inline-block;will-change:transform}
-.marquee-track span{font-family:var(--font-display);font-size:1.1rem;letter-spacing:.02em;padding:0 22px;display:inline-block;vertical-align:middle}
-.marquee-track .dot{color:rgba(255,255,255,.55);padding:0 2px;font-size:.8rem}
-@media (prefers-reduced-motion: no-preference){
-  .marquee-track{animation:marquee 34s linear infinite}
-}
+/* Home keyword marquee removed. @keyframes marquee below is still used by the partner logo strip. */
 @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* SEGMENTATION BANNER */
@@ -490,3 +483,27 @@ footer{background:var(--text);color:#e8e8e8;padding:56px 0 32px}
 .pin-gallery .pin:hover img{transform:scale(1.06)}
 .pin-gallery .pin:hover::after{opacity:1}
 @media(max-width:600px){.pin-gallery{columns:2 150px;column-gap:12px}.pin-gallery .pin{margin-bottom:12px;border-radius:12px}}
+
+/* ===== ABOUT — autoplay film with story scrolling over it, video blurs on scroll ===== */
+.about-film{position:relative}
+.about-film-stage{position:sticky;top:0;height:100vh;overflow:hidden;z-index:0;background:#000}
+.about-film-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:filter}
+.about-film-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,.08) 32%,rgba(0,0,0,.58) 100%)}
+.about-film-content{position:relative;z-index:1;margin-top:-100vh;padding:64vh 0 16vh}
+.about-film-content .story{max-width:none}
+.about-film-content h1{color:#fff;font-size:clamp(2.4rem,5.5vw,4rem);margin-bottom:22px;text-shadow:0 2px 28px rgba(0,0,0,.55)}
+.about-film-content .story p{color:rgba(255,255,255,.94);font-size:1.18rem;max-width:46ch;text-shadow:0 1px 18px rgba(0,0,0,.6)}
+.about-film-content .story .closing{color:#fff;font-family:var(--font-accent);font-size:1.45rem;text-shadow:0 1px 18px rgba(0,0,0,.6)}
+.about-film-sound{position:sticky;bottom:22px;z-index:3;margin-left:auto;margin-right:22px;width:-moz-fit-content;width:fit-content;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:30px;padding:10px 16px;font-family:var(--font-body);font-weight:600;font-size:.92rem;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .15s ease}
+.about-film-sound:hover{background:rgba(0,0,0,.7)}
+.about-film-sound svg{width:19px;height:19px;display:block}
+.about-film-sound .ic-on{display:none}
+.about-film-sound.is-on .ic-on{display:block}
+.about-film-sound.is-on .ic-muted{display:none}
+@media (max-width:700px){
+  .about-film-content{padding:56vh 0 14vh}
+  .about-film-content .story p{font-size:1.08rem}
+}
+
+/* Brand accent: one word of a title in red */
+.red-word{color:var(--red)}

@@ -2,6 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /thanks/
 Disallow: /da/tak/
-Disallow: /halloween/
 
 Sitemap: https://lasagnehub.com/sitemap.xml
